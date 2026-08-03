@@ -2,152 +2,125 @@
 
 # Akshat Sharma
 
-**Founding engineer.** I build AI systems end to end — the pipeline, the backend underneath it,
-and the reliability engineering that makes a non-deterministic model safe to put in front of a paying customer.
+### Founding engineer · I take AI products from first commit to paying customers
 
-[althire.ai](https://althire.ai) · [intute.ai](https://intute.ai) · [LinkedIn](https://www.linkedin.com/in/akshat315/) · [akshat315.sh@gmail.com](mailto:akshat315.sh@gmail.com)
+Two years building systems where a language model sits in the critical path and still has to be reliable at 9am on a Monday.
 
-</div>
-
----
-
-<!--
-  ▸ REPLACE THIS BLOCK WITH THE DEMO.
-    Best option: drag an .mp4 into the GitHub web editor for this file — GitHub hosts it
-    and renders a real inline video player. A committed .gif works too.
-    15–20 seconds of a live AltHire interview. This is the highest-impact thing on the page.
-
-  <video src="https://user-images.githubusercontent.com/.../althire-demo.mp4" controls></video>
--->
-
-<div align="center">
-  <a href="https://althire.ai">
-    <img src="assets/althire-demo.gif" alt="AltHire — an AI interviewer conducting a live voice interview" width="720">
-  </a>
-  <br>
-  <sub><b>AltHire</b> — an AI interviewer, mid-conversation. <a href="https://althire.ai">Try it →</a></sub>
-</div>
-
----
-
-## 🎙️ AltHire — an AI interviewer that talks to people
-
-Real-time voice over LiveKit / WebRTC / SIP: streaming speech → LLM → speech, on the phone and in the browser. It has run around **10,000 interviews**.
-
-```mermaid
-flowchart LR
-  caller["Caller<br/>phone or browser"]
-  lk["LiveKit / SIP"]
-  stt["Streaming STT"]
-  fsm{{"FSM Agent Kernel"}}
-  race["Provider Race<br/>Azure · OpenAI · Groq · Cerebras"]
-  tts["TTS"]
-  store[("Session Snapshot")]
-  watch["Liveness Watch"]
-
-  caller <--> lk
-  lk --> stt --> fsm
-  fsm --> race
-  race -- "first valid response, ~700ms" --> fsm
-  fsm --> tts --> lk
-
-  fsm -. snapshot .-> store
-  store -. "idempotent rejoin" .-> fsm
-  lk -. "participant_left / room_finished" .-> watch
-  watch -. "restart and resume" .-> fsm
-```
-
-I own the whole path — the telephony layer, the state machine that keeps the model inside predictable rails, the recovery that lets a session survive an agent restart or a train going into a tunnel, the inference layer that races four providers so a slow one never becomes your problem, and the job scheduler running the concurrent workflows behind it.
-
-<details>
-<summary><b>How a dropped call actually recovers</b></summary>
+<a href="https://linkedin.com/in/akshat315"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logoColor=white" alt="LinkedIn"></a> <a href="mailto:akshat315.sh@gmail.com"><img src="https://img.shields.io/badge/Email-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Email"></a> <a href="https://althire.ai"><img src="https://img.shields.io/badge/althire.ai-1F3A63?style=for-the-badge" alt="AltHire"></a> <a href="https://intute.ai"><img src="https://img.shields.io/badge/intute.ai-2B5FA8?style=for-the-badge" alt="Intute"></a>
 
 <br>
 
-Every turn, the session's state is snapshotted — where the conversation is in the interview, what's been asked, what's been scored. Separately, LiveKit webhooks (`participant_left`, `room_finished`) tell the backend when a leg has genuinely gone away, rather than waiting for a timeout to guess.
+<table>
+<tr>
+<td align="center" width="165"><h2>10,000+</h2>interviews<br>conducted</td>
+<td align="center" width="165"><h2>1,000+</h2>recruiter calls<br>placed</td>
+<td align="center" width="165"><h2>4</h2>ATS platforms<br>integrated</td>
+<td align="center" width="165"><h2>3 months</h2>empty repo to<br>live product</td>
+</tr>
+</table>
 
-When the agent restarts or the candidate reconnects, the rejoin path is idempotent: it resolves to the same session, replays to the last committed state, and picks up mid-interview instead of starting over or double-scoring an answer already answered.
+</div>
 
-About **90% of interrupted sessions resume by themselves.** The candidate usually doesn't notice anything happened.
-
-</details>
-
----
-
-## 🔎 Intute — semantic search for online stores
-
-A store's catalog goes in as messy HTML. What comes out understands what a shopper *meant*.
-
-```mermaid
-flowchart TB
-  subgraph ingest["Ingestion — once per store"]
-    direction LR
-    A["Shopify connector<br/>one click"] --> B["Crawler<br/>reads full catalog"]
-    B --> C["LLM enrichment<br/>summaries · keywords"]
-    C --> D["Embeddings"]
-    D --> E[("Elasticsearch")]
-  end
-
-  subgraph query["Query — every search"]
-    direction TB
-    Q["'something warm for<br/>a trip to Manali'"] --> R{{"Intent decomposition"}}
-    R --> S1["sub-intent"]
-    R --> S2["sub-intent"]
-    R --> S3["sub-intent"]
-    S1 --> M["Merge and rank"]
-    S2 --> M
-    S3 --> M
-    M --> RES["Results that match intent,<br/>not keywords"]
-  end
-
-  E -.-> S1
-  E -.-> S2
-  E -.-> S3
-```
-
-A vague query gets decomposed into the sub-intents actually hiding inside it, each searched in parallel, then merged and ranked. And on the platform side: a one-click Shopify connector with config-driven onboarding, so a new store becomes searchable without anyone writing custom code for it.
+<!--
+  ▸ DEMO SLOT — the highest-impact thing you can add to this page.
+    15–20 seconds of a live AltHire interview.
+    Easiest route: open this file in the GitHub web editor and drag an .mp4
+    straight into it. GitHub hosts the file and renders a real video player.
+    Paste the markdown it generates right here.
+-->
 
 ---
 
-## What I actually enjoy
+## 🎙️ What I'm building now
 
-The unglamorous half.
+### [AltHire](https://althire.ai) — an AI interviewer that talks to people
 
-Anyone can get a demo working on a good day. The interesting engineering starts when the agent process dies mid-sentence, or your LLM provider quietly starts taking four seconds instead of four hundred milliseconds, or a search returns something confidently wrong. I like the machinery that makes all of that a non-event — snapshots and idempotent rejoins, deterministic rails around a stochastic model, failover, evaluation harnesses, and enough observability to know which stage actually broke.
+`Founding engineer` · `Dec 2024 – present` · `Seattle, remote`
 
-I'm also faintly obsessive about latency. Voice is unforgiving — two hundred extra milliseconds is the difference between a conversation and a phone tree — and that instinct carries into everything else I build.
+An AI that conducts real job interviews, over the phone and in the browser. I own it end to end — first commit, architecture, deployment, and the 2am pages.
 
----
-
-## Things I keep coming back to
-
-| | |
-|---|---|
-| **Backend that holds up** | Async Python, FastAPI, distributed job scheduling, idempotency, state machines, SQL, Elasticsearch, Docker, OpenTelemetry |
-| **Real-time systems** | WebRTC, SIP, WebSockets, asyncio — anything where "eventually" isn't an acceptable answer |
-| **Making LLMs behave** | State machines over prompt chaining, structured outputs, multi-provider routing and failover, evaluation |
-| **Retrieval and search** | Embeddings, semantic search, intent decomposition, RAG — including the unglamorous part, which is getting the corpus clean before any of it works |
-| **Automating my own annoyances** | Most of my side projects exist because I got tired of doing something by hand |
+- **Shipped it from nothing to 10,000+ interviews.** No handoff, no rewrite by someone else later. The thing running in production is the thing I built.
+- **Made a language model safe to put in front of a candidate.** The interview runs as a state machine with the model as the reasoning step inside it, so behaviour is predictable and testable rather than whatever the prompt felt like that day.
+- **Replaced Celery and RabbitMQ with a scheduler built for the job.** Worker heartbeats, automatic takeover when a worker dies, concurrency limits, retries and priorities.
+- **Built the AI recruiter that makes outbound screening calls.** Speech-to-speech, with tool calling and live context held across the conversation. 1,000+ calls placed.
+- **Stopped one slow vendor from becoming a customer's problem.** Every inference request races across four providers and takes the first valid structured response.
+- **Built cheating detection recruiters actually trust** — several classifiers reading different signals, combined into one confidence score shown next to the transcript.
+- **Integrated Ashby, Lever, Fountain and Greenhouse**, with per-customer credentials and real tenant isolation, working directly with customers through each rollout.
 
 ---
 
-## Side projects
+## 🔎 Before that
 
-**[AutoTally](https://github.com/akshat-315/AutoTally)** — reads UPI payment SMS and logs my spending automatically. Tracking expenses shouldn't require typing.
+### [Intute](https://intute.ai) — semantic search for online stores
 
-**[Obsidian Telegram Bot](https://github.com/akshat-315/Obsidian-Telegram-Bot)** — I keep notes in Obsidian but I'm usually on my phone, so now I just text myself and it lands in the vault.
+`Founding engineer` · `Nov 2024 – Jan 2025` · `Seattle, remote`
 
-Both solved a problem I personally had at 11pm on a weeknight. That's usually how they start.
+Search that understands what a shopper meant, not what they typed.
+
+- **Empty repository to a working product in three months** — ingestion, search, generation, and the onboarding around it.
+- **Made a vague query find the right thing.** "Something warm for a trip to Manali" gets broken into the intents hiding inside it, each searched in parallel, then merged.
+- **Built the pipeline that makes a messy catalog searchable** — crawler, page parsing, LLM enrichment and embeddings, indexed for vector search.
+- **One-click Shopify onboarding**, so a new store goes live without anyone writing custom code for it.
+
+---
+
+## 🛠 What I can do
+
+|  |  |
+| :--- | :--- |
+| **Take an AI product from zero to customers** | Not a prototype — the architecture, the deployment, the integrations, the support rota. I've done it twice. |
+| **Build real-time systems where "eventually" isn't an answer** | Voice over WebRTC and telephony, streaming speech in and out, and a genuine obsession with latency. Two hundred milliseconds is the difference between a conversation and a phone tree. |
+| **Make language models behave in production** | Deterministic rails around a stochastic model, structured output, several providers so one bad day isn't an outage, and evaluation so you find out before your customer does. |
+| **Write backend that holds up** | Async Python, distributed job execution, idempotency and crash recovery, multi-tenant isolation, search and retrieval, and enough observability to know which stage actually broke. |
+
+The unglamorous half is the part I like. Anyone can demo on a good day — the engineering starts when the process dies mid-sentence, or a provider quietly gets four times slower.
+
+---
+
+## ⚙️ Tech
+
+<div align="center">
+
+**Languages**
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white) ![SQL](https://img.shields.io/badge/SQL-4479A1?style=for-the-badge&logo=postgresql&logoColor=white) ![Bash](https://img.shields.io/badge/Bash-4EAA25?style=for-the-badge&logo=gnubash&logoColor=white)
+
+**AI & LLM**
+
+![OpenAI](https://img.shields.io/badge/OpenAI-412991?style=for-the-badge) ![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white) ![RAG](https://img.shields.io/badge/RAG%20%26%20Vector%20Search-5A3E8E?style=for-the-badge) ![Structured Output](https://img.shields.io/badge/Structured%20Output-5A3E8E?style=for-the-badge) ![Evaluation](https://img.shields.io/badge/Evaluation-5A3E8E?style=for-the-badge)
+
+**Real-time & voice**
+
+![LiveKit](https://img.shields.io/badge/LiveKit-1F1F1F?style=for-the-badge&logo=livekit&logoColor=white) ![WebRTC](https://img.shields.io/badge/WebRTC-333333?style=for-the-badge&logo=webrtc&logoColor=white) ![Deepgram](https://img.shields.io/badge/Deepgram-13EF93?style=for-the-badge&logo=deepgram&logoColor=black) ![ElevenLabs](https://img.shields.io/badge/ElevenLabs-000000?style=for-the-badge&logo=elevenlabs&logoColor=white) ![SIP](https://img.shields.io/badge/SIP%20Telephony-333333?style=for-the-badge) ![WebSockets](https://img.shields.io/badge/WebSockets-333333?style=for-the-badge)
+
+**Backend & data**
+
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white) ![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-D71F00?style=for-the-badge&logo=sqlalchemy&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white) ![Elasticsearch](https://img.shields.io/badge/Elasticsearch-005571?style=for-the-badge&logo=elasticsearch&logoColor=white) ![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+
+**Infrastructure**
+
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white) ![Azure](https://img.shields.io/badge/Azure-0078D4?style=for-the-badge) ![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-425CC7?style=for-the-badge&logo=opentelemetry&logoColor=white) ![Sentry](https://img.shields.io/badge/Sentry-362D59?style=for-the-badge&logo=sentry&logoColor=white)
+
+</div>
+
+---
+
+## 🌙 Side projects
+
+**[AutoTally](https://github.com/akshat-315/AutoTally)** — reads my UPI payment texts and keeps my spending tracked without me typing anything.
+
+**[Obsi](https://github.com/akshat-315/Obsidian-Telegram-Bot)** — I keep notes in Obsidian but I'm always on my phone, so now I text myself and it lands in the vault.
+
+Both started as something that annoyed me at 11pm on a weeknight. That's usually how they start.
 
 ---
 
 <div align="center">
 
-Most of my real work lives in private repos, so this profile is a thin slice of it.
+**Most of my work lives in private repositories, so this page is a thin slice of it.**
 
-Always happy to talk about voice agents, retrieval that actually works,
-strange production failure modes, or why your p99 is lying to you.
+Happy to talk about voice agents, retrieval that actually works, strange production failure modes, or why your p99 is lying to you.
 
-**[althire.ai](https://althire.ai)** · **[intute.ai](https://intute.ai)** · **[LinkedIn](https://www.linkedin.com/in/akshat315/)** · **[akshat315.sh@gmail.com](mailto:akshat315.sh@gmail.com)**
+<a href="https://linkedin.com/in/akshat315"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logoColor=white" alt="LinkedIn"></a> <a href="mailto:akshat315.sh@gmail.com"><img src="https://img.shields.io/badge/Email-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Email"></a>
 
 </div>
